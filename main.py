@@ -4,7 +4,8 @@ from OpenGL.GLUT import *
 import pywavefront
 import os
 from camera import Camera
-from utils import compute_scene_bounds, compute_avg_texture_color
+from scene import Scene
+from utils import compute_scene_bounds
 
 WIDTH, HEIGHT = 800, 600
 FOV = 80.0  # Field of view in degrees
@@ -20,20 +21,11 @@ def display():
     glLoadIdentity()
     camera.update()
 
-    draw_scene()
+    scene.draw()  # Draw the loaded scene
     # draw_test_cube()  # Draw a test cube for reference
 
     glutSwapBuffers()
 
-def draw_scene():
-    for mesh in scene.mesh_list:
-        glBegin(GL_TRIANGLES)
-        for face in mesh.faces:
-            for vertex_i in face:
-                    glColor3f(0, 0, 1)
-                    v = scene.vertices[vertex_i]
-                    glVertex3f(*v)
-        glEnd()
 
 def draw_test_cube():
     # draw a red cube at the origin for reference   
@@ -105,7 +97,11 @@ def main():
     glEnable(GL_DEPTH_TEST)
 
     # Load the scene
-    scene = load_scene(obj_file_path)
+    scene = Scene()
+    if os.path.exists(obj_file_path):
+        scene.load_obj(obj_file_path)
+    else:
+        raise FileNotFoundError(f"Scene file '{obj_file_path}' not found.")
 
     # Load the camera
     if os.path.exists(cam_file_path):

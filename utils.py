@@ -10,15 +10,6 @@ def compute_scene_bounds(scene):
     min_z = min(v[2] for v in scene.vertices)
     max_z = max(v[2] for v in scene.vertices)
     return np.array([min_x, min_y, min_z]), np.array([max_x, max_y, max_z])
-
-def compute_avg_texture_color(path):
-    try:
-        img = Image.open(path).convert('RGB')
-        pixels = np.array(img).reshape(-1, 3)
-        avg = pixels.mean(axis=0) / 255.0
-        return avg.tolist()
-    except:
-        return [0.8, 0.8, 0.8]
     
 def cross_product(a, b):
     return [
