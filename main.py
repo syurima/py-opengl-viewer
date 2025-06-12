@@ -3,9 +3,8 @@ from OpenGL.GLU import *
 from OpenGL.GLUT import *
 import pywavefront
 import os
-from camera import Camera
-from scene import Scene
-from utils import compute_scene_bounds
+from camera import Camera, load_cam_file
+from scene import Scene, compute_scene_bounds
 
 WIDTH, HEIGHT = 800, 600
 FOV = 80.0  # Field of view in degrees
@@ -28,6 +27,9 @@ def display():
 
 
 def draw_test_cube():
+    # glEnable(GL_COLOR_MATERIAL)
+    # glColorMaterial(GL_FRONT, GL_AMBIENT_AND_DIFFUSE)
+
     # draw a red cube at the origin for reference   
     glPushMatrix()
     glTranslatef(0, 0, 0)
@@ -55,9 +57,6 @@ def init():
     glEnable(GL_DEPTH_TEST)
     glShadeModel(GL_SMOOTH)  # shading by smooth interpolation
 
-    glEnable(GL_COLOR_MATERIAL)
-    glColorMaterial(GL_FRONT, GL_AMBIENT_AND_DIFFUSE)
-
     glClearColor(0.2, 0.2, 0.2, 1.0)  # Background color
 
     glEnable(GL_NORMALIZE)  # Normalize vectors for lighting calculations
@@ -65,11 +64,17 @@ def init():
 def setup_lighting():
     glEnable(GL_LIGHTING)
     glEnable(GL_LIGHT0)
+    glEnable(GL_LIGHT1)
 
     glLightfv(GL_LIGHT0, GL_POSITION, [1, 10, 1, 1])
     glLightfv(GL_LIGHT0, GL_AMBIENT, [0.3, 0.3, 0.3, 1.0])
-    glLightfv(GL_LIGHT0, GL_DIFFUSE, [1.0, 1.0, 1.0, 1.0])
+    glLightfv(GL_LIGHT0, GL_DIFFUSE, [0.5, 0.5, 0.5, 1.0])
     glLightfv(GL_LIGHT0, GL_SPECULAR, [1.0, 1.0, 1.0, 1.0])
+
+    glLightfv(GL_LIGHT1, GL_POSITION, [10, 0, 0, 1])
+    glLightfv(GL_LIGHT1, GL_AMBIENT, [0.3, 0.3, 0.7, 1.0])
+    glLightfv(GL_LIGHT1, GL_DIFFUSE, [0.7, 0.0, 0.0, 1.0])
+    glLightfv(GL_LIGHT1, GL_SPECULAR, [0.3, 1.0, 1.0, 1.0])
 
 def load_scene(file_path):
     if not os.path.exists(file_path):
@@ -78,13 +83,6 @@ def load_scene(file_path):
 
     print(f"Loaded {len(scene.mesh_list)} meshes with {len(scene.vertices)} vertices and {len(scene.materials)} materials.")
     return scene
-
-def load_cam_file(path):
-    with open(path) as f:
-        lines = [list(map(float, l.split())) for l in f if l.strip()]
-    eye = lines[0]
-    target = lines[1]
-    return Camera(eye, target)
 
 def main():
     global window, scene, camera

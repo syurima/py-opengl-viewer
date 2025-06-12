@@ -86,3 +86,10 @@ class Camera:
             self.target = add_v(self.target, up)
         elif key == GLUT_KEY_DOWN:
             self.target = subtract_v(self.target, up)
+
+def load_cam_file(path):
+    with open(path) as f:
+        lines = [list(map(float, l.split())) for l in f if l.strip()]
+    eye = lines[0]
+    target = lines[1]
+    return Camera(eye, target)

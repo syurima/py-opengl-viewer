@@ -1,15 +1,6 @@
 import numpy as np
 import math
 from PIL import Image
-
-def compute_scene_bounds(scene):
-    min_x = min(v[0] for v in scene.vertices)
-    max_x = max(v[0] for v in scene.vertices)
-    min_y = min(v[1] for v in scene.vertices)
-    max_y = max(v[1] for v in scene.vertices)
-    min_z = min(v[2] for v in scene.vertices)
-    max_z = max(v[2] for v in scene.vertices)
-    return np.array([min_x, min_y, min_z]), np.array([max_x, max_y, max_z])
     
 def cross_product(a, b):
     return [
@@ -32,3 +23,9 @@ def add_v(a, b):
 
 def multiply_v(v, scalar):
     return [x * scalar for x in v]
+
+def calculate_normal(v1, v2, v3):
+    edge1 = subtract_v(v2, v1)
+    edge2 = subtract_v(v3, v1)
+    normal = cross_product(edge2, edge1)
+    return normalize_v(normal)

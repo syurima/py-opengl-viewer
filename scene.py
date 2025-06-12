@@ -4,7 +4,7 @@ from typing import List, Dict, Tuple
 from OpenGL.GL import *
 from OpenGL.GLU import *
 from OpenGL.GLUT import *
-
+from utils import calculate_normal
 
 import numpy as np
 
@@ -13,8 +13,7 @@ class Material:
     Ka: Tuple[float, float, float] = (0.2, 0.2, 0.2)
     Kd: Tuple[float, float, float] = (0.8, 0.8, 0.8)
     Ks: Tuple[float, float, float] = (0.0, 0.0, 0.0)
-    Ns: float = 0.0
-    illum: int = 2
+    Ns: float = 0.0 # Shininess
     map_Kd: str = None  # Texture filename
 
 class Face:
@@ -61,19 +60,25 @@ class Scene:
                     current_material = line.split()[1].strip()
                 elif line.startswith('mtllib'):
                     mtl_filename = line.split()[1].strip()
-                    load_mtl(mtl_filename)
+                    self.materials = load_mtl(mtl_filename)
 
     def draw(self):
         for face in self.faces:
             if face.material:
-                glMaterialfv(GL_FRONT, GL_AMBIENT, face.material.Ka)
-                glMaterialfv(GL_FRONT, GL_DIFFUSE, face.material.Kd)
-                glMaterialfv(GL_FRONT, GL_SPECULAR, face.material.Ks)
+                # print(f"Material: {face.material.name}, Ambient: {face.material.Ka}, Diffuse: {face.material.Kd}, Specular: {face.material.Ks}, Shininess: {face.material.Ns}")
+                glMaterialfv(GL_FRONT, GL_AMBIENT, list(face.material.Ka) + [1.0])
+                glMaterialfv(GL_FRONT, GL_DIFFUSE, list(face.material.Kd) + [1.0])
+                glMaterialfv(GL_FRONT, GL_SPECULAR, list(face.material.Ks) + [1.0])
                 glMaterialf(GL_FRONT, GL_SHININESS, face.material.Ns)
 
             glBegin(GL_POLYGON)
             for v_idx, n_idx in zip(face.vertices, face.normals):
-                glNormal3fv(self.normals[n_idx])
+                try:
+                    glNormal3fv(self.normals[n_idx])
+                except IndexError:
+                    glNormal3fv(calculate_normal(self.vertices[face.vertices[0]],
+                                                self.vertices[face.vertices[1]],
+                                                self.vertices[face.vertices[2]]))
                 glVertex3fv(self.vertices[v_idx])
             glEnd()
 
@@ -122,3 +127,11 @@ def load_mtl(mtl_path):
 
     return materials
 
+def compute_scene_bounds(scene):
+    min_x = min(v[0] for v in scene.vertices)
+    max_x = max(v[0] for v in scene.vertices)
+    min_y = min(v[1] for v in scene.vertices)
+    max_y = max(v[1] for v in scene.vertices)
+    min_z = min(v[2] for v in scene.vertices)
+    max_z = max(v[2] for v in scene.vertices)
+    return np.array([min_x, min_y, min_z]), np.array([max_x, max_y, max_z])
