@@ -10,8 +10,7 @@ class Camera:
         self.eye = eye
         self.target = target
         self.up = up
-        self.orbit_radius = normalize_v(subtract_v(self.eye, self.target))
-
+        
     @staticmethod
     def from_bbox(min, max):
         center = add_v(min, max)
@@ -25,57 +24,65 @@ class Camera:
         gluLookAt(*self.eye[:3], *self.target[:3], *self.up[:3])
         # print(f"Camera position: {self.eye}, Target: {self.target}, Up: {self.up}")  # Debugging output
 
-    def handle_key(self, key, action):
-        if action != 1: return
+    def get_right_vector(self):
         fwd = subtract_v(self.target, self.eye)
         fwd = normalize_v(fwd)
-        fwd = multiply_v(fwd, self.speed)
-
         right = cross_product(fwd, self.up)
-        right = normalize_v(right)
-        right = multiply_v(right, self.speed)
+        return normalize_v(right)
+    
+    def get_forward_vector(self):
+        fwd = subtract_v(self.target, self.eye)
+        return normalize_v(fwd)
+
+    def handle_key(self, key, action):
+        if action != 1: return
+
+        fwd = multiply_v(self.get_forward_vector(), self.speed)
+
+        right = multiply_v(self.get_right_vector(), self.speed)
+
+        up = multiply_v(self.up, self.speed)
 
         match key:
-            case k if k == ord('w'):
+            case k if k == ord('w'): # Move forward
                 self.eye = add_v(self.eye, fwd)
                 self.target = add_v(self.target, fwd)
-                # print(f"Moving forward: {self.eye}, {self.target}") # Debugging output
-            case k if k == ord('s'):
+            case k if k == ord('s'): # Move backward
                 self.eye = subtract_v(self.eye, fwd)
                 self.target = subtract_v(self.target, fwd)
-            case k if k == ord('a'):
+            case k if k == ord('a'): # Move left
                 self.eye = subtract_v(self.eye, right)
                 self.target = subtract_v(self.target, right)
-                # print(f"Moving left: {self.eye}, {self.target}") # Debugging output
-            case k if k == ord('d'):
+            case k if k == ord('d'): # Move right
                 self.eye = add_v(self.eye, right)
                 self.target = add_v(self.target, right)
-            case k if k == ord('q'):
-                self.eye = add_v(self.eye, self.up)
-                self.target = add_v(self.target, self.up)
-            case k if k == ord('e'):
-                self.eye = subtract_v(self.eye, self.up)
-                self.target = subtract_v(self.target, self.up)
+            case k if k == ord('r'): # Move up
+                self.eye = add_v(self.eye, up)
+                self.target = add_v(self.target, up)
+            case k if k == ord('f'): # Move down
+                self.eye = subtract_v(self.eye, up)
+                self.target = subtract_v(self.target, up)
+            case k if k == ord('q'): # Orbit left
+                self.eye = subtract_v(self.eye, right)
+            case k if k == ord('e'): # Orbit right
+                self.eye = add_v(self.eye, right)
 
     def handle_special_key(self, key, action):
         if action != 1: return
-        fwd = subtract_v(self.target, self.eye)
-        fwd = normalize_v(fwd)
+        fwd = self.get_forward_vector()
         fwd = multiply_v(fwd, self.speed)
 
-        right = cross_product(fwd, self.up)
-        right = normalize_v(right)
+        right = self.get_right_vector()
         right = multiply_v(right, self.speed)
 
+        up = multiply_v(self.up, self.speed)
+
+        # Arrow keys for camera movement
         if key == GLUT_KEY_LEFT:
             self.target = subtract_v(self.target, right)
-            print(f"Moving left: {self.target}")
         elif key == GLUT_KEY_RIGHT:
             self.target = add_v(self.target, right)
-            print(f"Moving right: {self.target}")
         elif key == GLUT_KEY_UP:
-            self.target = add_v(self.target, self.up)
-            print(f"Moving up: {self.target}")
+            self.target = add_v(self.target, up)
         elif key == GLUT_KEY_DOWN:
-            self.target = subtract_v(self.target, self.up)
-            print(f"Moving down: {self.target}")
+            self.target = subtract_v(self.target, up)
