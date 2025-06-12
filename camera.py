@@ -1,8 +1,10 @@
+from OpenGL.GL import *
 from OpenGL.GLU import *
+from OpenGL.GLUT import *
 from utils import cross_product, normalize_v, subtract_v, multiply_v, add_v
 
 class Camera:
-    speed = 0.1  # Movement speed
+    speed = 0.05  # Movement speed
 
     def __init__(self, eye, target, up=[0, 1, 0]):
         self.eye = eye
@@ -21,6 +23,7 @@ class Camera:
 
     def update(self):
         gluLookAt(*self.eye[:3], *self.target[:3], *self.up[:3])
+        # print(f"Camera position: {self.eye}, Target: {self.target}, Up: {self.up}")  # Debugging output
 
     def handle_key(self, key, action):
         if action != 1: return
@@ -53,11 +56,26 @@ class Camera:
             case k if k == ord('e'):
                 self.eye = subtract_v(self.eye, self.up)
                 self.target = subtract_v(self.target, self.up)
-            case 100:  # GLUT_KEY_LEFT
-                self.target = subtract_v(self.target, right)
-            case 102:  # GLUT_KEY_RIGHT
-                self.target = add_v(self.target, right)
-            case 101:  # GLUT_KEY_UP
-                self.target = add_v(self.target, self.up)
-            case 103:  # GLUT_KEY_DOWN
-                self.target = subtract_v(self.target, self.up)
+
+    def handle_special_key(self, key, action):
+        if action != 1: return
+        fwd = subtract_v(self.target, self.eye)
+        fwd = normalize_v(fwd)
+        fwd = multiply_v(fwd, self.speed)
+
+        right = cross_product(fwd, self.up)
+        right = normalize_v(right)
+        right = multiply_v(right, self.speed)
+
+        if key == GLUT_KEY_LEFT:
+            self.target = subtract_v(self.target, right)
+            print(f"Moving left: {self.target}")
+        elif key == GLUT_KEY_RIGHT:
+            self.target = add_v(self.target, right)
+            print(f"Moving right: {self.target}")
+        elif key == GLUT_KEY_UP:
+            self.target = add_v(self.target, self.up)
+            print(f"Moving up: {self.target}")
+        elif key == GLUT_KEY_DOWN:
+            self.target = subtract_v(self.target, self.up)
+            print(f"Moving down: {self.target}")

@@ -21,6 +21,7 @@ def display():
     camera.update()
 
     draw_scene()
+    draw_test_cube()  # Draw a test cube for reference
 
     glutSwapBuffers()
 
@@ -53,6 +54,14 @@ def draw_scene():
                 glVertex3f(*v)
             glEnd()
 
+def draw_test_cube():
+    # draw a red cube at the origin for reference   
+    glPushMatrix()
+    glTranslatef(0, 0, 0)
+    glColor3f(1.0, 0.0, 0.0)  # Red color
+    glutSolidCube(1.0)  # Draw a solid cube of size 1.0
+    glPopMatrix()
+
 def reshape(width, height):
     glViewport(0, 0, width, height) # Set the viewport to the new window size
     glMatrixMode(GL_PROJECTION)
@@ -63,8 +72,10 @@ def reshape(width, height):
 def keyboard(key, x, y):
     camera.handle_key(ord(key), 1)  # 1 for press
 
+def special_keys(key, x, y):
+    camera.handle_special_key(key, 1)  # 1 for press
+
 def idle():
-    camera.update()
     glutPostRedisplay()
 
 def init():
@@ -129,6 +140,7 @@ def main():
     glutIdleFunc(idle)
     glutReshapeFunc(reshape)
     glutKeyboardFunc(keyboard)
+    glutSpecialFunc(special_keys)
 
     glutMainLoop()
 
