@@ -3,8 +3,13 @@ import math
 from PIL import Image
 
 def compute_scene_bounds(scene):
-    vertices = np.array(scene.vertices)
-    return vertices.min(axis=0), vertices.max(axis=0)
+    min_x = min(v[0] for v in scene.vertices)
+    max_x = max(v[0] for v in scene.vertices)
+    min_y = min(v[1] for v in scene.vertices)
+    max_y = max(v[1] for v in scene.vertices)
+    min_z = min(v[2] for v in scene.vertices)
+    max_z = max(v[2] for v in scene.vertices)
+    return np.array([min_x, min_y, min_z]), np.array([max_x, max_y, max_z])
 
 def compute_avg_texture_color(path):
     try:

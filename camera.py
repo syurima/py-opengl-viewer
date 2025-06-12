@@ -1,13 +1,6 @@
 from OpenGL.GLU import *
 from utils import cross_product, normalize_v, subtract_v, multiply_v, add_v
 
-def load_cam_file(path):
-    with open(path) as f:
-        lines = [list(map(float, l.split())) for l in f if l.strip()]
-    eye = lines[0]
-    target = lines[1]
-    return Camera(eye, target)
-
 class Camera:
     speed = 0.1  # Movement speed
 
@@ -18,14 +11,15 @@ class Camera:
         self.orbit_radius = normalize_v(subtract_v(self.eye, self.target))
 
     @staticmethod
-    def from_bbox(minv, maxv):
-        center = (minv + maxv) / 2
-        diag = maxv - minv
-        eye = center + diag
-        return Camera(eye, center)
+    def from_bbox(min, max):
+        center = add_v(min, max)
+        center = multiply_v(center, 0.5)
+        diag = subtract_v(max, min)
+        eye = add_v(center, diag)
+        up = [0, 1, 0]  # Default up vector OY
+        return Camera(eye, center, up)
 
     def update(self):
-        gluPerspective(45, 800/600, 0.1, 1000.0)
         gluLookAt(*self.eye[:3], *self.target[:3], *self.up[:3])
 
     def handle_key(self, key, action):
