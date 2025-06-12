@@ -1,7 +1,6 @@
 from OpenGL.GL import *
 from OpenGL.GLU import *
 from OpenGL.GLUT import *
-import pywavefront
 import os
 from camera import Camera, load_cam_file
 from scene import Scene, compute_scene_bounds
@@ -75,14 +74,6 @@ def setup_lighting():
     glLightfv(GL_LIGHT1, GL_AMBIENT, [0.3, 0.3, 0.7, 1.0])
     glLightfv(GL_LIGHT1, GL_DIFFUSE, [0.7, 0.0, 0.0, 1.0])
     glLightfv(GL_LIGHT1, GL_SPECULAR, [0.3, 1.0, 1.0, 1.0])
-
-def load_scene(file_path):
-    if not os.path.exists(file_path):
-        raise FileNotFoundError(f"Scene file '{file_path}' not found.")
-    scene = pywavefront.Wavefront(file_path, collect_faces=True, parse=True)
-
-    print(f"Loaded {len(scene.mesh_list)} meshes with {len(scene.vertices)} vertices and {len(scene.materials)} materials.")
-    return scene
 
 def main():
     global window, scene, camera
