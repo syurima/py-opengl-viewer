@@ -8,7 +8,7 @@ from utils import compute_scene_bounds, compute_avg_texture_color
 
 WIDTH, HEIGHT = 800, 600
 FOV = 80.0  # Field of view in degrees
-cam_file_path = "////example.cam" # change
+cam_file_path = "_example.cam" # change
 obj_file_path = "example.obj"
 
 window = None
@@ -21,38 +21,19 @@ def display():
     camera.update()
 
     draw_scene()
-    draw_test_cube()  # Draw a test cube for reference
+    # draw_test_cube()  # Draw a test cube for reference
 
     glutSwapBuffers()
 
 def draw_scene():
     for mesh in scene.mesh_list:
+        glBegin(GL_TRIANGLES)
         for face in mesh.faces:
-            if len(face) == 4:
-                vertex_indices, _, _, material_name = face
-            else:
-                vertex_indices = face[0]
-                material_name = mesh.materials[0] if mesh.materials else None
-
-            # Ensure vertex_indices is always iterable
-            if isinstance(vertex_indices, int):
-                vertex_indices = [vertex_indices]
-
-            material = scene.materials.get(material_name, None)
-            if material:
-                kd = material.diffuse
-                # If the material has a texture, compute the average color and set as diffuse
-                if hasattr(material, 'texture') and material.texture:
-                    kd = compute_avg_texture_color(material.texture.path)
-                glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, kd + [1.0]) # Set alpha to 1.0
-            else:
-                glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, [0.8, 0.8, 0.8, 1.0])
-
-            glBegin(GL_TRIANGLES)
-            for vertex_i in vertex_indices:
-                v = scene.vertices[vertex_i]
-                glVertex3f(*v)
-            glEnd()
+            for vertex_i in face:
+                    glColor3f(0, 0, 1)
+                    v = scene.vertices[vertex_i]
+                    glVertex3f(*v)
+        glEnd()
 
 def draw_test_cube():
     # draw a red cube at the origin for reference   
