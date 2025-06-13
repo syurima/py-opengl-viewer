@@ -6,7 +6,7 @@ import math
 
 
 class Camera:
-    speed = 0.05  # Movement speed
+    speed = 0.1  # Movement speed
     rot_angle = 5.0  # Rotation angle in degrees
 
     eye = [0, 0, 0]  # Camera position
@@ -28,12 +28,14 @@ class Camera:
     @staticmethod
     def from_bbox(min, max):
         center = calculate_center(min, max)
+        # print(f"Camera center: {center}, min: {min}, max: {max}")  # Debugging output
         xres = max[0] - min[0]
         yres = max[1] - min[1]
         eye = max
+        dL = [0, 0, 0]
         dU = [0, 0, 0]
         dV = [0, 0, 0]
-        return Camera(eye, center, xres, yres, dU, dV)
+        return Camera(eye, center, xres, yres, dL, dU, dV)
 
     def update(self):
         gluLookAt(*self.eye[:3], *self.target[:3], *self.up[:3])
