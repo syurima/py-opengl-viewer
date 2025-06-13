@@ -77,5 +77,8 @@ def rotation_matrix(axis, angle):
 
 def rotate_point(point, pivot, rot_matrix):
     translated = subtract_v(point, pivot)
-    rotated = np.dot(rot_matrix, translated)
+    rotated = [
+        sum(rot_matrix[i][j] * translated[j] for j in range(3))
+        for i in range(3)
+    ]
     return add_v(rotated, pivot)

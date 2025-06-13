@@ -6,8 +6,9 @@ from camera import Camera, load_cam_file
 from scene import Scene, compute_scene_bounds
 
 WIDTH, HEIGHT = 800, 600
+xres, yres = WIDTH, HEIGHT  # Resolution of the viewport
 FOV = 80.0  # Field of view in degrees
-cam_file_path = "_example.cam" # change
+cam_file_path = "example.cam" # change
 obj_file_path = "example.obj"
 
 window = None
@@ -40,7 +41,7 @@ def reshape(width, height):
     glViewport(0, 0, width, height) # Set the viewport to the new window size
     glMatrixMode(GL_PROJECTION)
     glLoadIdentity() # reset matrix to identity to clear any previous transformations
-    gluPerspective(FOV, float(width) / float(height), 1.0, 200.0)
+    gluPerspective(FOV, xres / yres, 0.1, 200.0)
     glMatrixMode(GL_MODELVIEW)
 
 def keyboard(key, x, y):
@@ -98,6 +99,11 @@ def main():
     else:
         bbox_min, bbox_max = compute_scene_bounds(scene)
         camera = Camera.from_bbox(bbox_min, bbox_max)
+
+    global xres, yres, dU, dV
+    xres, yres = camera.xres, camera.yres  # Update resolution from camera
+    # dU, dV = camera.dU, camera.dV  # Update pixel offsets from camera
+    
 
     init()
     setup_lighting()

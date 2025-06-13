@@ -14,10 +14,10 @@ class Camera:
     up = [0, 1, 0]  # Up vector OY
 
     xres, yres = 800, 600  # Resolution of the viewport
-    dU, dV = [], []  # Mouse deltas for camera rotation
+    dU, dV = [], []  # offset between pixels in the viewport
     uL = [0.0, 0.0, 0.0]  # Upper left corner of the viewport
 
-    def __init__(self, eye, target, xres, yres, dU, dV):
+    def __init__(self, eye, target, xres, yres, uL, dU, dV):
         self.eye = eye
         self.target = target
         self.xres = xres
@@ -96,16 +96,16 @@ class Camera:
 
         # Arrow keys for camera movement
         if key == GLUT_KEY_LEFT:
-            rot_matrix = rotation_matrix(up, -self.rot_angle)
-            self.target = rotate_point(self.target, self.eye, rot_matrix)
-        elif key == GLUT_KEY_RIGHT:
             rot_matrix = rotation_matrix(up, self.rot_angle)
             self.target = rotate_point(self.target, self.eye, rot_matrix)
+        elif key == GLUT_KEY_RIGHT:
+            rot_matrix = rotation_matrix(up, -self.rot_angle)
+            self.target = rotate_point(self.target, self.eye, rot_matrix)
         elif key == GLUT_KEY_UP:
-            rot_matrix = rotation_matrix(right, -self.rot_angle)
+            rot_matrix = rotation_matrix(right, self.rot_angle)
             self.target = rotate_point(self.target, self.eye, rot_matrix)
         elif key == GLUT_KEY_DOWN:
-            rot_matrix = rotation_matrix(right, self.rot_angle)
+            rot_matrix = rotation_matrix(right, -self.rot_angle)
             self.target = rotate_point(self.target, self.eye, rot_matrix)
 
 def load_cam_file(path):
@@ -115,7 +115,11 @@ def load_cam_file(path):
     target = lines[1]
     xres, yres = lines[2]
 
-    return Camera(eye, target, xres, yres)
+    uL = lines[3]
+    dU = lines[4]
+    dV = lines[5]
+
+    return Camera(eye, target, xres, yres, uL, dU, dV)
 
 def calculate_FOV(min, max):
     max_distance = math.max(min[0]-max[0], min[1]-max[1], min[2]-max[2])
