@@ -1,3 +1,5 @@
+import math
+
 from OpenGL.GL import *
 from OpenGL.GLU import *
 from OpenGL.GLUT import *
@@ -33,6 +35,48 @@ class Camera:
     def get_forward_vector(self):
         fwd = subtract_v(self.target, self.eye)
         return normalize_v(fwd)
+
+    def orbit(self, dx, dy, sensitivity=0.005):
+        offset = subtract_v(self.eye, self.target)
+        distance = math.sqrt(sum(component ** 2 for component in offset))
+        if distance == 0:
+            return
+
+        yaw = math.atan2(offset[0], offset[2]) - dx * sensitivity
+        pitch = math.asin(max(-1.0, min(1.0, offset[1] / distance)))
+        pitch = max(-math.pi / 2 + 0.01, min(math.pi / 2 - 0.01, pitch + dy * sensitivity))
+
+        horizontal_distance = distance * math.cos(pitch)
+        offset = [
+            horizontal_distance * math.sin(yaw),
+            distance * math.sin(pitch),
+            horizontal_distance * math.cos(yaw),
+        ]
+        self.eye = add_v(self.target, offset)
+
+    def pan(self, dx, dy, sensitivity=0.002):
+        distance = math.sqrt(sum(
+            component ** 2 for component in subtract_v(self.eye, self.target)
+        ))
+        right = self.get_right_vector()
+        forward = self.get_forward_vector()
+        camera_up = normalize_v(cross_product(right, forward))
+        scale = distance * sensitivity
+        movement = add_v(
+            multiply_v(right, -dx * scale),
+            multiply_v(camera_up, dy * scale),
+        )
+        self.eye = add_v(self.eye, movement)
+        self.target = add_v(self.target, movement)
+
+    def zoom(self, factor):
+        offset = subtract_v(self.eye, self.target)
+        distance = math.sqrt(sum(component ** 2 for component in offset))
+        if distance == 0:
+            return
+
+        new_distance = max(0.05, distance * factor)
+        self.eye = add_v(self.target, multiply_v(offset, new_distance / distance))
 
     def handle_key(self, key, action):
         if action != 1: return

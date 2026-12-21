@@ -1,6 +1,6 @@
 # PyOpenGL 3D Viewer
 
-This is a small Python/OpenGL viewer for polygon meshes in Wavefront OBJ format. It loads the companion MTL materials and texture metadata, renders the scene with OpenGL lighting, and provides keyboard controls for moving the camera.
+This is a small Python/OpenGL viewer for polygon meshes in Wavefront OBJ format. It loads the companion MTL materials and texture metadata, renders the scene with OpenGL lighting, and provides mouse and keyboard camera controls.
 
 The included `example.obj` scene is a colored cube with a texture-capable material.
 
@@ -42,6 +42,9 @@ The viewer starts at the position defined by `example.cam`. It will use the scen
 | `R` / `F` | Move up / down |
 | `Q` / `E` | Orbit horizontally |
 | Arrow keys | Adjust the camera view |
+| Middle mouse drag | Orbit around the scene |
+| Right mouse drag | Pan the camera |
+| Mouse wheel | Zoom in / out |
 | Window close button | Exit |
 
 ## Use another scene

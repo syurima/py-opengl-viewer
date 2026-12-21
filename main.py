@@ -13,6 +13,8 @@ obj_file_path = "example.obj"
 window = None
 scene = None
 camera = None
+active_mouse_button = None
+last_mouse_position = None
 
 def display():
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
@@ -48,6 +50,37 @@ def keyboard(key, x, y):
 
 def special_keys(key, x, y):
     camera.handle_special_key(key, 1)  # 1 for press
+
+def mouse(button, state, x, y):
+    global active_mouse_button, last_mouse_position
+
+    if button in (3, 4) and state == GLUT_DOWN:
+        camera.zoom(0.9 if button == 3 else 1.1)
+        glutPostRedisplay()
+        return
+
+    if button in (GLUT_MIDDLE_BUTTON, GLUT_RIGHT_BUTTON):
+        if state == GLUT_DOWN:
+            active_mouse_button = button
+            last_mouse_position = (x, y)
+        else:
+            active_mouse_button = None
+            last_mouse_position = None
+
+def mouse_motion(x, y):
+    global last_mouse_position
+
+    if active_mouse_button not in (GLUT_MIDDLE_BUTTON, GLUT_RIGHT_BUTTON) or last_mouse_position is None:
+        return
+
+    dx = x - last_mouse_position[0]
+    dy = y - last_mouse_position[1]
+    if active_mouse_button == GLUT_RIGHT_BUTTON:
+        camera.pan(dx, dy)
+    elif active_mouse_button == GLUT_MIDDLE_BUTTON:
+        camera.orbit(dx, dy)
+    last_mouse_position = (x, y)
+    glutPostRedisplay()
 
 def idle():
     glutPostRedisplay()
@@ -107,6 +140,8 @@ def main():
     glutReshapeFunc(reshape)
     glutKeyboardFunc(keyboard)
     glutSpecialFunc(special_keys)
+    glutMouseFunc(mouse)
+    glutMotionFunc(mouse_motion)
 
     glutMainLoop()
 
