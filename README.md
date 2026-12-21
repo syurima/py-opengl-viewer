@@ -49,7 +49,14 @@ The viewer starts at the position defined by `example.cam`. It will use the scen
 
 ## Use another scene
 
-Update `obj_file_path` and `cam_file_path` at the top of `main.py`, for example:
+| Key | Action |
+| --- | --- |
+| `O` | Choose and load an OBJ scene |
+| `C` | Choose and load a camera file |
+
+Choosing an OBJ scene resets the camera to frame the new mesh. Camera files can be selected independently afterward.
+
+To change the default scene and camera files, update `obj_file_path` and `cam_file_path` at the top of `main.py`, for example:
 
 ```python
 obj_file_path = "path/to/scene.obj"

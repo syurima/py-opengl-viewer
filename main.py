@@ -2,6 +2,8 @@ from OpenGL.GL import *
 from OpenGL.GLU import *
 from OpenGL.GLUT import *
 import os
+import tkinter as tk
+from tkinter import filedialog, messagebox
 from camera import Camera, load_cam_file
 from scene import Scene, compute_scene_bounds
 
@@ -13,6 +15,7 @@ obj_file_path = "example.obj"
 window = None
 scene = None
 camera = None
+dialog_root = None
 active_mouse_button = None
 last_mouse_position = None
 
@@ -46,7 +49,60 @@ def reshape(width, height):
     glMatrixMode(GL_MODELVIEW)
 
 def keyboard(key, x, y):
-    camera.handle_key(ord(key), 1)  # 1 for press
+    key_code = ord(key.lower())
+    if key_code == ord("o"):
+        select_scene()
+    elif key_code == ord("c"):
+        select_camera()
+    else:
+        camera.handle_key(key_code, 1)
+
+def select_scene():
+    global scene, camera, obj_file_path
+
+    filename = filedialog.askopenfilename(
+        parent=dialog_root,
+        title="Select OBJ scene",
+        filetypes=[("Wavefront OBJ files", "*.obj"), ("All files", "*.*")],
+    )
+    if not filename:
+        return
+
+    try:
+        new_scene = Scene()
+        new_scene.load_obj(filename)
+        if not new_scene.vertices or not new_scene.faces:
+            raise ValueError("The selected OBJ file contains no renderable mesh.")
+        bbox_min, bbox_max = compute_scene_bounds(new_scene)
+    except (OSError, ValueError, IndexError) as error:
+        messagebox.showerror("Unable to load scene", str(error), parent=dialog_root)
+        return
+
+    scene = new_scene
+    camera = Camera.from_bbox(bbox_min, bbox_max)
+    obj_file_path = filename
+    glutPostRedisplay()
+
+def select_camera():
+    global camera, cam_file_path
+
+    filename = filedialog.askopenfilename(
+        parent=dialog_root,
+        title="Select camera file",
+        filetypes=[("Camera files", "*.cam"), ("All files", "*.*")],
+    )
+    if not filename:
+        return
+
+    try:
+        new_camera = load_cam_file(filename)
+    except (OSError, ValueError) as error:
+        messagebox.showerror("Unable to load camera", str(error), parent=dialog_root)
+        return
+
+    camera = new_camera
+    cam_file_path = filename
+    glutPostRedisplay()
 
 def special_keys(key, x, y):
     camera.handle_special_key(key, 1)  # 1 for press
@@ -109,8 +165,10 @@ def setup_lighting():
     glLightfv(GL_LIGHT1, GL_SPECULAR, [0.3, 1.0, 1.0, 1.0])
 
 def main():
-    global window, scene, camera
+    global window, scene, camera, dialog_root
 
+    dialog_root = tk.Tk()
+    dialog_root.withdraw()
     glutInit()
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH)
     glutInitWindowSize(WIDTH, HEIGHT)

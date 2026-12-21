@@ -134,6 +134,8 @@ class Camera:
 def load_cam_file(path):
     with open(path) as f:
         lines = [list(map(float, l.split())) for l in f if l.strip()]
-    eye = lines[0]
-    target = lines[1]
+    if len(lines) < 2 or any(len(vector) < 3 for vector in lines[:2]):
+        raise ValueError("Camera file must start with eye and target vectors of three numbers each.")
+    eye = lines[0][:3]
+    target = lines[1][:3]
     return Camera(eye, target)

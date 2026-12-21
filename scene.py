@@ -60,7 +60,8 @@ class Scene:
                     current_material = line.split()[1].strip()
                 elif line.startswith('mtllib'):
                     mtl_filename = line.split()[1].strip()
-                    self.materials = load_mtl(mtl_filename)
+                    mtl_path = os.path.join(os.path.dirname(filename), mtl_filename)
+                    self.materials = load_mtl(mtl_path)
 
     def draw(self):
         for face in self.faces:
