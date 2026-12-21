@@ -1,0 +1,4 @@
+numpy
+Pillow
+PyOpenGL[glut]
+PyOpenGL_accelerate

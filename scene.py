@@ -1,5 +1,5 @@
 import os
-from tkinter import Image
+from PIL import Image
 from typing import List, Dict, Tuple
 from OpenGL.GL import *
 from OpenGL.GLU import *

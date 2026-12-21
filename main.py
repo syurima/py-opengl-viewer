@@ -7,7 +7,7 @@ from scene import Scene, compute_scene_bounds
 
 WIDTH, HEIGHT = 800, 600
 FOV = 80.0  # Field of view in degrees
-cam_file_path = "_example.cam" # change
+cam_file_path = "example.cam"
 obj_file_path = "example.obj"
 
 window = None
